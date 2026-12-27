@@ -1,3 +1,14 @@
+2.0.1 / 2026-12-27
+------------------
+
+- [Security] Fixed quadratic processing time for unclosed abbreviation labels.
+- [Security] Fixed quadratic processing time when replacing abbreviations
+  across text tokens.
+- [Security] Limited the total length of abbreviation titles to prevent
+  quadratic output growth. Abbreviations whose titles exceed
+  the remaining budget stay as plain text.
+
+
 2.0.0 / 2023-12-03
 ------------------
 
@@ -8,7 +19,8 @@
 1.0.4 / 2016-08-31
 ------------------
 
-- Fixed infinite loop caused by empty abbreviations like `*[]: foo`. Empty abbreviations are no longer parsed.
+- Fixed infinite loop caused by empty abbreviations like `*[]: foo`. Empty
+  abbreviations are no longer parsed.
 
 
 1.0.3 / 2016-01-05
