@@ -1,3 +1,14 @@
+2.0.2 / 2026-12-27
+------------------
+
+- Limited abbreviation length (200 characters) and count (1000 per document)
+  to avoid "Regular expression too large" exception.
+- Unfinished definitions, like `*[HTML]:` without a description, no longer split
+  the surrounding paragraph in two.
+- Fixed crash when you pass your own abbreviations list via `env`, and it is
+  empty.
+
+
 2.0.1 / 2026-12-27
 ------------------
 
