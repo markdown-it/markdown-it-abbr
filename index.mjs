@@ -73,6 +73,7 @@ export default function abbr_plugin (md) {
 
     // Only the first definitions of the document are used, the rest are ignored
     const keys = Object.keys(state.env.abbreviations).slice(0, MAX_ABBREVIATIONS)
+    if (keys.length === 0) { return }
 
     const regSimple = new RegExp('(?:' +
       keys.map(function (x) {

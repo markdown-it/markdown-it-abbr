@@ -11,6 +11,10 @@ describe('markdown-it-abbr', function () {
 
   generateTests(fileURLToPath(new URL('fixtures/abbr.txt', import.meta.url)), md)
 
+  it('accepts an empty abbreviations object in env', function () {
+    assert.strictEqual(md.render('a, b', { abbreviations: {} }), '<p>a, b</p>\n')
+  })
+
   it('limits the total length of abbreviation titles in document order', function () {
     // Two long titles leave just enough room for one short title.
     const title = 'x'.repeat(49999)
