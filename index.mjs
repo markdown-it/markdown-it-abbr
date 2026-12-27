@@ -2,7 +2,6 @@
 //
 export default function abbr_plugin (md) {
   const escapeRE = md.utils.escapeRE
-  const arrayReplaceAt = md.utils.arrayReplaceAt
 
   // ASCII characters in Cc, Sc, Sm, Sk categories we should terminate on;
   // you can check character classes here:
@@ -83,9 +82,11 @@ export default function abbr_plugin (md) {
 
     for (let j = 0, l = blockTokens.length; j < l; j++) {
       if (blockTokens[j].type !== 'inline') { continue }
-      let tokens = blockTokens[j].children
+      const tokens = blockTokens[j].children
+      const replacements = []
+      let newTokensLength = tokens.length
 
-      // We scan from the end, to keep position when new tags added.
+      // Collect replacements from right to left.
       for (let i = tokens.length - 1; i >= 0; i--) {
         const currentToken = tokens[i]
         if (currentToken.type !== 'text') { continue }
@@ -131,9 +132,29 @@ export default function abbr_plugin (md) {
           nodes.push(token)
         }
 
-        // replace current node
-        blockTokens[j].children = tokens = arrayReplaceAt(tokens, i, nodes)
+        replacements.push({ index: i, nodes })
+        newTokensLength += nodes.length - 1
       }
+
+      if (replacements.length === 0) { continue }
+
+      // Pop replacements in document order to rebuild the token array just once.
+      const newTokens = new Array(newTokensLength)
+      let newTokenIndex = 0
+      let replacement = replacements.pop()
+
+      for (let i = 0; i < tokens.length; i++) {
+        if (replacement && replacement.index === i) {
+          for (const node of replacement.nodes) {
+            newTokens[newTokenIndex++] = node
+          }
+          replacement = replacements.pop()
+        } else {
+          newTokens[newTokenIndex++] = tokens[i]
+        }
+      }
+
+      blockTokens[j].children = newTokens
     }
   }
 
