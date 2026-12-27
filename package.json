@@ -1,6 +1,6 @@
 {
   "name": "markdown-it-abbr",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "<abbr> tag for markdown-it markdown parser.",
   "keywords": [
     "markdown-it-plugin",
