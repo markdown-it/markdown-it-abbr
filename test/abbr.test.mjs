@@ -20,6 +20,20 @@ describe('markdown-it-abbr', function () {
     assert.strictEqual(md.render(src).replaceAll(title, 'long'),
       `<p>${a}</p>\n<p>${a}\nA <abbr title="ok">B</abbr> B</p>\n`)
   })
+
+  it('limits the label length', function () {
+    const ok = 'a'.repeat(200)
+    const long = 'a'.repeat(201)
+
+    assert.strictEqual(md.render(`*[${ok}]: b\n\n${ok}`), `<p><abbr title="b">${ok}</abbr></p>\n`)
+    assert.strictEqual(md.render(`*[${long}]: b\n\n${long}`), `<p>*[${long}]: b</p>\n<p>${long}</p>\n`)
+  })
+
+  it('limits the number of abbreviations', function () {
+    const defs = Array.from({ length: 1001 }, (_, i) => `*[a${i}]: b\n`).join('')
+
+    assert.strictEqual(md.render(`${defs}\na999 a1000`), '<p><abbr title="b">a999</abbr> a1000</p>\n')
+  })
 })
 
 describe('Pathological', function () {

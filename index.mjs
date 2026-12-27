@@ -11,6 +11,10 @@ export default function abbr_plugin (md) {
   const UNICODE_PUNCT_RE = md.utils.lib.ucmicro.P.source
   const UNICODE_SPACE_RE = md.utils.lib.ucmicro.Z.source
 
+  // Keep the search regexp size bounded
+  const MAX_LABEL_LENGTH = 200
+  const MAX_ABBREVIATIONS = 1000
+
   function abbr_def (state, startLine, endLine, silent) {
     let labelEnd = -1
     let pos = state.bMarks[startLine] + state.tShift[startLine]
@@ -24,6 +28,8 @@ export default function abbr_plugin (md) {
     const labelStart = pos
 
     for (; pos < max; pos++) {
+      if (pos - labelStart > MAX_LABEL_LENGTH) { return false }
+
       const ch = state.src.charCodeAt(pos)
       if (ch === 0x5B /* [ */) {
         return false
@@ -64,8 +70,11 @@ export default function abbr_plugin (md) {
     // document-wide limit as markdown-it uses for reference links.
     let titleBudget = Math.max(100000, state.src.length)
 
+    // Only the first definitions of the document are used, the rest are ignored
+    const keys = Object.keys(state.env.abbreviations).slice(0, MAX_ABBREVIATIONS)
+
     const regSimple = new RegExp('(?:' +
-      Object.keys(state.env.abbreviations).map(function (x) {
+      keys.map(function (x) {
         return x.slice(1)
       }).sort(function (a, b) {
         return b.length - a.length
@@ -74,7 +83,7 @@ export default function abbr_plugin (md) {
 
     const regText = '(^|' + UNICODE_PUNCT_RE + '|' + UNICODE_SPACE_RE +
                     '|[' + OTHER_CHARS.split('').map(escapeRE).join('') + '])' +
-            '(' + Object.keys(state.env.abbreviations).map(function (x) {
+            '(' + keys.map(function (x) {
       return x.slice(1)
     }).sort(function (a, b) {
       return b.length - a.length
