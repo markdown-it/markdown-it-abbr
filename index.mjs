@@ -84,11 +84,7 @@ export default function abbr_plugin (md) {
 
     const regText = '(^|' + UNICODE_PUNCT_RE + '|' + UNICODE_SPACE_RE +
                     '|[' + OTHER_CHARS.split('').map(escapeRE).join('') + '])' +
-            '(' + keys.map(function (x) {
-      return x.slice(1)
-    }).sort(function (a, b) {
-      return b.length - a.length
-    }).map(escapeRE).join('|') + ')' +
+            '(' + regSimple.source + ')' +
             '($|' + UNICODE_PUNCT_RE + '|' + UNICODE_SPACE_RE +
                     '|[' + OTHER_CHARS.split('').map(escapeRE).join('') + '])'
 
