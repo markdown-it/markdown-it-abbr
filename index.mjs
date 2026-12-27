@@ -45,12 +45,13 @@ export default function abbr_plugin (md) {
       return false
     }
 
-    if (silent) { return true }
-
     const label = state.src.slice(labelStart, labelEnd).replace(/\\(.)/g, '$1')
     const title = state.src.slice(labelEnd + 2, max).trim()
     if (label.length === 0) { return false }
     if (title.length === 0) { return false }
+
+    if (silent) { return true }
+
     if (!state.env.abbreviations) { state.env.abbreviations = {} }
     // prepend ':' to avoid conflict with Object.prototype members
     if (typeof state.env.abbreviations[':' + label] === 'undefined') {

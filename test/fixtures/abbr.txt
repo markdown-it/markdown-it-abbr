@@ -139,6 +139,20 @@ Empty abbreviations should not be processed as such
 .
 
 
+Empty abbreviations should not break a paragraph
+.
+foo
+*[]: foo
+*[bar]:
+baz
+.
+<p>foo
+*[]: foo
+*[bar]:
+baz</p>
+.
+
+
 Security
 .
 *[hasOwnProperty]: blah
