@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { describe } from 'node:test'
 import markdownit from 'markdown-it'
 import { generateTests } from './helpers.mjs'
 
