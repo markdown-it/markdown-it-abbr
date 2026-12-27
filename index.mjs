@@ -1,13 +1,13 @@
 // Enclose abbreviations in <abbr> tags
 //
 export default function abbr_plugin (md) {
-  const escapeRE        = md.utils.escapeRE
-  const arrayReplaceAt  = md.utils.arrayReplaceAt
+  const escapeRE = md.utils.escapeRE
+  const arrayReplaceAt = md.utils.arrayReplaceAt
 
   // ASCII characters in Cc, Sc, Sm, Sk categories we should terminate on;
   // you can check character classes here:
   // http://www.unicode.org/Public/UNIDATA/UnicodeData.txt
-  const OTHER_CHARS      = ' \r\n$+<=>^`|~'
+  const OTHER_CHARS = ' \r\n$+<=>^`|~'
 
   const UNICODE_PUNCT_RE = md.utils.lib.ucmicro.P.source
   const UNICODE_SPACE_RE = md.utils.lib.ucmicro.Z.source
