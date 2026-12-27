@@ -172,3 +172,13 @@ Coverage 2
 <p>[] []</p>
 <p>*[[]]: test</p>
 .
+
+
+Escaped ] does not close a label when the document starts with a colon
+.
+:
+*[a\]: b
+.
+<p>:
+*[a]: b</p>
+.

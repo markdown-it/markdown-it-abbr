@@ -13,7 +13,7 @@ export default function abbr_plugin (md) {
   const UNICODE_SPACE_RE = md.utils.lib.ucmicro.Z.source
 
   function abbr_def (state, startLine, endLine, silent) {
-    let labelEnd
+    let labelEnd = -1
     let pos = state.bMarks[startLine] + state.tShift[startLine]
     const max = state.eMarks[startLine]
 
