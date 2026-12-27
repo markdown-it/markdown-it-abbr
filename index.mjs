@@ -60,9 +60,13 @@ export default function abbr_plugin (md) {
 
     if (!state.env.abbreviations) { return }
 
+    // Repeating long titles can produce quadratic output. Use the same
+    // document-wide limit as markdown-it uses for reference links.
+    let titleBudget = Math.max(100000, state.src.length)
+
     const regSimple = new RegExp('(?:' +
       Object.keys(state.env.abbreviations).map(function (x) {
-        return x.substr(1)
+        return x.slice(1)
       }).sort(function (a, b) {
         return b.length - a.length
       }).map(escapeRE).join('|') +
@@ -71,7 +75,7 @@ export default function abbr_plugin (md) {
     const regText = '(^|' + UNICODE_PUNCT_RE + '|' + UNICODE_SPACE_RE +
                     '|[' + OTHER_CHARS.split('').map(escapeRE).join('') + '])' +
             '(' + Object.keys(state.env.abbreviations).map(function (x) {
-      return x.substr(1)
+      return x.slice(1)
     }).sort(function (a, b) {
       return b.length - a.length
     }).map(escapeRE).join('|') + ')' +
@@ -86,8 +90,8 @@ export default function abbr_plugin (md) {
       const replacements = []
       let newTokensLength = tokens.length
 
-      // Collect replacements from right to left.
-      for (let i = tokens.length - 1; i >= 0; i--) {
+      // Spend the title budget in document order.
+      for (let i = 0; i < tokens.length; i++) {
         const currentToken = tokens[i]
         if (currentToken.type !== 'text') { continue }
 
@@ -103,6 +107,13 @@ export default function abbr_plugin (md) {
         let m
 
         while ((m = reg.exec(text))) {
+          // The next match can start at this delimiter even if we skip this one.
+          reg.lastIndex -= m[3].length
+
+          const title = state.env.abbreviations[':' + m[2]]
+          if (title.length > titleBudget) { continue }
+          titleBudget -= title.length
+
           if (m.index > 0 || m[1].length > 0) {
             const token = new state.Token('text', '', 0)
             token.content = text.slice(pos, m.index + m[1].length)
@@ -110,7 +121,7 @@ export default function abbr_plugin (md) {
           }
 
           const token_o = new state.Token('abbr_open', 'abbr', 1)
-          token_o.attrs = [['title', state.env.abbreviations[':' + m[2]]]]
+          token_o.attrs = [['title', title]]
           nodes.push(token_o)
 
           const token_t = new state.Token('text', '', 0)
@@ -120,7 +131,6 @@ export default function abbr_plugin (md) {
           const token_c = new state.Token('abbr_close', 'abbr', -1)
           nodes.push(token_c)
 
-          reg.lastIndex -= m[3].length
           pos = reg.lastIndex
         }
 
@@ -138,17 +148,18 @@ export default function abbr_plugin (md) {
 
       if (replacements.length === 0) { continue }
 
-      // Pop replacements in document order to rebuild the token array just once.
+      // Rebuild the token array just once.
       const newTokens = new Array(newTokensLength)
       let newTokenIndex = 0
-      let replacement = replacements.pop()
+      let replacementIndex = 0
 
       for (let i = 0; i < tokens.length; i++) {
+        const replacement = replacements[replacementIndex]
         if (replacement && replacement.index === i) {
           for (const node of replacement.nodes) {
             newTokens[newTokenIndex++] = node
           }
-          replacement = replacements.pop()
+          replacementIndex++
         } else {
           newTokens[newTokenIndex++] = tokens[i]
         }

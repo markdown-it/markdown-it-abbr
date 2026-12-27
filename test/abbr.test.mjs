@@ -34,4 +34,14 @@ describe('markdown-it-abbr', function () {
     assert.strictEqual(md.render(src), `<p>${expected}End.</p>\n`)
     assert.strictEqual(updates, 1)
   })
+
+  it('limits the total length of abbreviation titles in document order', function () {
+    // Two long titles leave just enough room for one short title.
+    const title = 'x'.repeat(49999)
+    const src = `*[A]: ${title}\n*[B]: ok\n\nA\n\nA\nA B B`
+    const a = '<abbr title="long">A</abbr>'
+
+    assert.strictEqual(md.render(src).replaceAll(title, 'long'),
+      `<p>${a}</p>\n<p>${a}\nA <abbr title="ok">B</abbr> B</p>\n`)
+  })
 })
