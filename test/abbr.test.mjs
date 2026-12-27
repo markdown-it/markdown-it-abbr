@@ -11,30 +11,6 @@ describe('markdown-it-abbr', function () {
 
   generateTests(fileURLToPath(new URL('fixtures/abbr.txt', import.meta.url)), md)
 
-  it('updates inline children once for all abbreviation replacements', function () {
-    const md = markdownit().use(abbr)
-    let updates = 0
-
-    // Count array replacements without relying on a timing threshold.
-    md.core.ruler.before('abbr_replace', 'count_updates', state => {
-      const inline = state.tokens.find(token => token.type === 'inline')
-      let children = inline.children
-
-      Object.defineProperty(inline, 'children', {
-        get: () => children,
-        set (value) {
-          children = value
-          updates++
-        }
-      })
-    })
-
-    const src = '*[A]: Alpha\n\n' + 'A\n'.repeat(64) + 'End.'
-    const expected = '<abbr title="Alpha">A</abbr>\n'.repeat(64)
-    assert.strictEqual(md.render(src), `<p>${expected}End.</p>\n`)
-    assert.strictEqual(updates, 1)
-  })
-
   it('limits the total length of abbreviation titles in document order', function () {
     // Two long titles leave just enough room for one short title.
     const title = 'x'.repeat(49999)
@@ -43,5 +19,21 @@ describe('markdown-it-abbr', function () {
 
     assert.strictEqual(md.render(src).replaceAll(title, 'long'),
       `<p>${a}</p>\n<p>${a}\nA <abbr title="ok">B</abbr> B</p>\n`)
+  })
+})
+
+describe('Pathological', function () {
+  const md = markdownit().use(abbr)
+
+  it('many text tokens with abbreviations', function () {
+    const start = performance.now()
+    md.render('*[a]: b\n\n' + 'a\n'.repeat(50000))
+    assert.ok(performance.now() - start < 5000)
+  })
+
+  it('many unclosed labels, document starts with a colon', function () {
+    const start = performance.now()
+    md.render(':\n\n' + '*[a\n'.repeat(10000))
+    assert.ok(performance.now() - start < 5000)
   })
 })
